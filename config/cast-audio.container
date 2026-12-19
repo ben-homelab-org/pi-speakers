@@ -1,0 +1,23 @@
+# Google Cast receiver, run by podman's Quadlet generator as cast-audio.service.
+[Unit]
+Description=Google Cast receiver (cast-audio-receiver-lab)
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+Image=ghcr.io/st4nni/cast-audio-receiver:0.6.1-dev2
+ContainerName=cast-audio
+# mDNS and the per-speaker Cast ports need the host network.
+Network=host
+AddDevice=/dev/snd
+Volume=/etc/asound.conf:/etc/asound.conf:ro
+Volume=/var/lib/cast-audio:/data
+Environment=CAST_AUDIO_WEB_PORT=8788
+
+[Service]
+Restart=always
+# The first start pulls a ~750 MB image.
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

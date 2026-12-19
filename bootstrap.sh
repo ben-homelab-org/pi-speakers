@@ -40,6 +40,10 @@ sudo apt-get update -qq
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
     alsa-utils git raspotify shairport-sync
 
+step "wifi"
+install_config "$REPO_ROOT/config/wifi-powersave-off.conf" \
+    /etc/NetworkManager/conf.d/wifi-powersave-off.conf NetworkManager
+
 step "audio output"
 install_config "$REPO_ROOT/config/asound.conf" /etc/asound.conf raspotify shairport-sync
 sudo amixer -q -c Headphones sset PCM "$HEADPHONE_LEVEL" unmute

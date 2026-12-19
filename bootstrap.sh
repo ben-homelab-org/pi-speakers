@@ -78,7 +78,7 @@ if ! command -v tailscale >/dev/null; then
     curl -fsSL https://tailscale.com/install.sh | sh
 fi
 sudo systemctl enable --now tailscaled
-tailscale status >/dev/null 2>&1 || echo "  not logged in: run 'sudo tailscale up' once"
+tailscale status >/dev/null 2>&1 || echo "  not logged in: run 'sudo tailscale up --ssh --advertise-tags=tag:server --hostname=rpi3' once"
 
 step "pull-timer"
 sed "s|@REPO_ROOT@|$REPO_ROOT|g; s|@USER@|$USER|g" "$REPO_ROOT/config/rpi3-config-pull.service" \

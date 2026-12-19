@@ -35,8 +35,11 @@ Then on the Pi (check the host key against GitHub's published fingerprints on fi
 ```bash
 git clone git@github.com:ben-homelab-org/rpi3-config.git ~/repos/rpi3-config
 ~/repos/rpi3-config/bootstrap.sh
-sudo tailscale up    # once, opens a login link
+sudo tailscale up --ssh --advertise-tags=tag:server --hostname=rpi3   # once, opens a login link
 ```
+
+The tag is what lets other homelab machines reach rpi3: the tailnet ACL
+(`homelab-common/tailscale/policy.hujson`) only grants traffic between tagged hosts.
 
 `bootstrap.sh` also installs `rpi3-config-pull.timer`. Every 5 minutes it
 fast-forwards `main` and re-runs `bootstrap.sh` when `main` moved. To change the Pi,

@@ -8,7 +8,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Headphone jack hardware level. The jack clips near the top of its range;
 # lower this if the speaker distorts at full player volume.
-HEADPHONE_LEVEL="${HEADPHONE_LEVEL:-90%}"
+HEADPHONE_LEVEL="${HEADPHONE_LEVEL:-0dB}"
 
 step() { printf '\n==> %s\n' "$*"; }
 

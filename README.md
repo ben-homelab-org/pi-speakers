@@ -33,4 +33,4 @@ sudo tailscale up    # once, opens a login link
 fast-forwards `main` and re-runs `bootstrap.sh` when `main` moved. To change the Pi,
 merge to `main`, not edit it in place.
 
-Headphone level: `HEADPHONE_LEVEL` in `bootstrap.sh` (default `90%`).
+Headphone level: `HEADPHONE_LEVEL` in `bootstrap.sh` (default `0dB`, unity gain; the scale tops out at +4dB, which can clip loud masters).

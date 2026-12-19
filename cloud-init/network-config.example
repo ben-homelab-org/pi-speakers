@@ -1,0 +1,13 @@
+# Copy to the boot partition as `network-config` and fill in the Wi-Fi.
+# The real file holds the Wi-Fi password, so it is not committed.
+network:
+  version: 2
+  renderer: NetworkManager
+  wifis:
+    wlan0:
+      dhcp4: true
+      optional: true
+      regulatory-domain: DE
+      access-points:
+        "YOUR-SSID":
+          password: "YOUR-PASSWORD"

@@ -1,31 +1,36 @@
-# rpi4-config
+# rpi3-config
 
-Idempotent provisioning for **rpi4**, a headless Raspberry Pi 4 on the home
-LAN that acts as a network speaker:
+Idempotent provisioning for **rpi3**, a headless Raspberry Pi 3 Model B+ on
+the home Wi-Fi that acts as a network speaker on its 3.5 mm jack:
 
 | Protocol | Service | Who can play |
 |---|---|---|
-| Spotify Connect | [Raspotify](https://github.com/dtcooper/raspotify) (librespot) — same setup as `berrypi` | Anyone with Spotify Premium on the Wi-Fi |
-| AirPlay 2 | [shairport-sync](https://github.com/mikebrady/shairport-sync) | Any iOS/macOS app, SoundCloud included |
-| Google Cast | [cast-audio-receiver-lab](https://github.com/St4NNi/cast-audio-receiver-lab) (unofficial, under evaluation) | Android apps, if their receiver is supported |
+| Spotify Connect | [Raspotify](https://github.com/dtcooper/raspotify) (librespot) | Anyone with Spotify Premium on the Wi-Fi |
+| AirPlay (classic) | [shairport-sync](https://github.com/mikebrady/shairport-sync), Debian package | Any iPhone/Mac app |
+| Google Cast | not yet: [cast-audio-receiver-lab](https://github.com/St4NNi/cast-audio-receiver-lab) under evaluation | — |
 
-Output: 3.5 mm jack, shared through an ALSA `dmix` device so the players don't block each other.
+All players share the jack: the Pi's headphone device has 8 hardware substreams that the firmware mixes (`config/asound.conf`).
 
-Status: hardware arrives 2026-12-19; nothing provisioned yet.
+## 1. Flash (headless)
 
-## Step 1 — Flash (headless)
+1. Write Raspberry Pi OS Lite (64-bit) to the card.
+2. On the card's boot partition, replace `user-data` with `cloud-init/user-data`.
+3. Copy `cloud-init/network-config.example` there as `network-config`, with the
+   Wi-Fi name and password filled in.
 
-Raspberry Pi Imager 2.x → **Raspberry Pi OS Lite (64-bit)** → OS customisation:
+First boot takes about 2 minutes, then `ssh ben@rpi3.local`.
 
-- Hostname `rpi4`, user `ben`, SSH public key only (no password login)
-- Wi-Fi SSID + password from 1Password, country `DE`
-- Timezone `Europe/Berlin`
+## 2. Provision
 
-Imager writes these as cloud-init files (`user-data`, `network-config`) on
-the boot partition; no keyboard or screen is needed. First boot takes a few
-minutes, then `ssh ben@rpi4.local`.
+```bash
+ssh-keygen -t ed25519 -N '' -f ~/.ssh/id_ed25519   # add the .pub as a read-only deploy key
+git clone git@github.com:ben-homelab-org/rpi3-config.git ~/repos/rpi3-config
+~/repos/rpi3-config/bootstrap.sh
+sudo tailscale up    # once, opens a login link
+```
 
-## Step 2 — Provision
+`bootstrap.sh` also installs `rpi3-config-pull.timer`. Every 5 minutes it
+fast-forwards `main` and re-runs `bootstrap.sh` when `main` moved. To change the Pi,
+merge to `main`, not edit it in place.
 
-To be written once the Pi is on the network: `bootstrap.sh` (apt, Raspotify,
-shairport-sync, shared ALSA output, Tailscale), safe to re-run.
+Headphone level: `HEADPHONE_LEVEL` in `bootstrap.sh` (default `90%`).

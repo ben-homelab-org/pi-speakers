@@ -1,0 +1,20 @@
+#cloud-config
+hostname: rpi3
+manage_etc_hosts: true
+timezone: Europe/Berlin
+users:
+  - name: ben
+    groups: users,adm,dialout,audio,netdev,video,plugdev,input,gpio,spi,i2c,render,sudo
+    shell: /bin/bash
+    lock_passwd: true
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID+ClQzNbNfqDmYbzq/cjyLe5tVoDlHfGVsOqo9ShnGQ homelab omarchy break-glass
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHz/0SyH7edHh8Z+TCBUXUE8Q2SsLOVSwMqH7QG71YMa homelab jasperlake break-glass
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFNUZzMWXMfeA2wPCbyxDJCzAQduJCEvjESUAj0QhZ+P homelab jetson-orin-nano break-glass
+      - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC/mpBtvWQxIOWScg/HoFEroeVdQ7E49n+fHHePWGcoRywGQJm7eR9qDEM/Mg2yb24E5s9EjndWZ25gF7v48cySjI6bU5c60025OcIdHprJZStAirNEuYcXYfnZL30BeQcrdy49JGj5C9BNbjbPBc3BeEYSQvqJELjwDqAo+TZNgCTnVg+r6Ijy0qbxTNq8OnAvr9g3JZKe7/hs2OtgnjcIf+t9PoSFO6TFdSI/uuc7nF57K5i7RdIZurxGcR5cfX7656+q7PR4lZBvcyQPIkqat7nDnLaImCwY20RDxD9p/rHnrIkT8Q1EsSIjDPgTKn91zj6J2YjRc90ROuGalJiLVbEtsnVQOc+7GH6I4SKd7GmQKOSvWJh5755xqQ4Lowa4G9voDZvhIhr3EYefTJeD/GDYRVECO88m5IoJff/K1FkAWMG/Oat4M6Kj8vY5z7TOmU4rHYZZAHa69Cp2gXuSkZ4vwJ4hhfLKmKwxwN5+TJIv3YxE4ty66a2Y1rVkO50= ben@JasperLake
+ssh_pwauth: false
+packages:
+  - avahi-daemon
+runcmd:
+  - [systemctl, enable, --now, ssh]

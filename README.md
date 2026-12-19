@@ -9,7 +9,7 @@ the home Wi-Fi that acts as a network speaker on its 3.5 mm jack:
 | AirPlay (classic) | [shairport-sync](https://github.com/mikebrady/shairport-sync), Debian package | Any iPhone/Mac app |
 | Google Cast | not yet: [cast-audio-receiver-lab](https://github.com/St4NNi/cast-audio-receiver-lab) under evaluation | — |
 
-All players share the jack through an ALSA `dmix` device (`config/asound.conf`).
+All players share the jack: the Pi's headphone device has 8 hardware substreams that the firmware mixes (`config/asound.conf`).
 
 ## 1. Flash (headless)
 

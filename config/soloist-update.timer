@@ -1,0 +1,11 @@
+# Soloist builds expire 90 days after release; check for a new one daily.
+[Unit]
+Description=Daily check for a new Spotify Soloist build
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

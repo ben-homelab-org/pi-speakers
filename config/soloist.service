@@ -1,0 +1,17 @@
+# Spotify Connect receiver: Spotify's official headless client, a user
+# service on the login user's PipeWire session (lingering, no login needed).
+[Unit]
+Description=Spotify Soloist (Spotify Connect as rpi3)
+Wants=pipewire.service pipewire-pulse.service wireplumber.service
+After=pipewire.service pipewire-pulse.service wireplumber.service
+
+[Service]
+ExecStart=%h/.local/bin/soloist --device-name rpi3 --initial-volume 70 --cache-size 500
+UMask=0077
+Restart=on-failure
+RestartSec=10
+# 10 = build expired; soloist-update.timer installs a new one and restarts.
+RestartPreventExitStatus=10
+
+[Install]
+WantedBy=default.target

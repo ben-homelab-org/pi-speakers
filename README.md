@@ -5,9 +5,13 @@ the home Wi-Fi that acts as a network speaker on its 3.5 mm jack:
 
 | Protocol | Service | Who can play |
 |---|---|---|
-| Spotify Connect | [Raspotify](https://github.com/dtcooper/raspotify) (librespot) | Anyone with Spotify Premium on the Wi-Fi |
+| Spotify Connect | [Spotify Soloist](https://github.com/spotify/soloist), Spotify's official headless client, on PipeWire (`config/soloist.service`) | Spotify app users on the Wi-Fi |
 | AirPlay (classic) | [shairport-sync](https://github.com/mikebrady/shairport-sync), Debian package | Any iPhone/Mac app |
 | Google Cast | [cast-audio-receiver-lab](https://github.com/St4NNi/cast-audio-receiver-lab), podman Quadlet (`config/cast-audio.container`) | SoundCloud and other Cast apps, Android and iPhone |
+
+Not librespot/Raspotify: Spotify no longer serves audio keys to librespot for
+accounts that haven't used such a device within the past year
+([librespot#1649](https://github.com/librespot-org/librespot/issues/1649)).
 
 All players share the jack: the Pi's headphone device has 8 hardware substreams that the firmware mixes (`config/asound.conf`).
 
@@ -44,6 +48,13 @@ The tag is what lets other homelab machines reach rpi3: the tailnet ACL
 `bootstrap.sh` also installs `rpi3-config-pull.timer`. Every 5 minutes it
 fast-forwards `main` and re-runs `bootstrap.sh` when `main` moved. To change the Pi,
 merge to `main`, not edit it in place.
+
+Soloist needs an API key once: generate it at
+<https://developer.spotify.com/dashboard/soloist> (Premium account), run
+`~/.local/bin/soloist setup-api-key` on the Pi, paste it, and re-run
+`bootstrap.sh`. Spotify's builds expire after 90 days; `soloist-update.timer`
+(user unit) installs the latest one daily. PipeWire is set to a software mixer
+(`config/wireplumber-rpi3.conf`) so it doesn't move the jack level.
 
 Cast speakers are managed on the receiver's web UI at `http://rpi3.local:8788`
 (no login; LAN only). `bootstrap.sh` creates the `rpi3` jack speaker on a fresh install.

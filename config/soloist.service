@@ -7,7 +7,7 @@ After=pipewire.service pipewire-pulse.service wireplumber.service
 
 [Service]
 # --ws: local control socket for `soloist ctl` (jasperlake pauses/plays here over SSH).
-ExecStart=%h/.local/bin/soloist --device-name %l--initial-volume 70 --cache-size 500 --ws 127.0.0.1:0
+ExecStart=%h/.local/bin/soloist --device-name %l --initial-volume 70 --cache-size 500 --ws 127.0.0.1:0
 UMask=0077
 Restart=on-failure
 RestartSec=10

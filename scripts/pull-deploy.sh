@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Run by rpi3-config-pull.timer: fast-forward main and re-run bootstrap.sh when
+# Run by pi-speakers-pull.timer: fast-forward main and re-run bootstrap.sh when
 # HEAD moved. HEAD is recorded only after a successful run, so a failed deploy
 # is retried on the next tick.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-STAMP="$HOME/.local/state/rpi3-config/deployed.sha"
+STAMP="$HOME/.local/state/pi-speakers/deployed.sha"
 mkdir -p "$(dirname "$STAMP")"
 
-exec 9>"${XDG_RUNTIME_DIR:-/tmp}/rpi3-config-deploy.lock"
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/pi-speakers-deploy.lock"
 flock -n 9 || { echo "deploy already running; skipping"; exit 0; }
 
 git -C "$REPO_ROOT" pull --ff-only origin main

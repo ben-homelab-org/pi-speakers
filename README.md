@@ -1,78 +1,69 @@
-# rpi3-config
+# pi-speakers
 
-Idempotent provisioning for **rpi3**, a headless Raspberry Pi 3 Model B+ on
-the home Wi-Fi that acts as a network speaker on its 3.5 mm jack:
+Idempotent provisioning for headless Raspberry Pis that play to their 3.5 mm
+jack as network speakers. Each Pi runs the roles listed in
+`hosts/<hostname>.env`:
 
-| Protocol | Service | Who can play |
+| Pi | Where | Roles |
 |---|---|---|
-| Spotify Connect | [Spotify Soloist](https://github.com/spotify/soloist), Spotify's official headless client, on PipeWire (`config/soloist.service`) | Spotify app users on the Wi-Fi |
-| AirPlay (classic) | [shairport-sync](https://github.com/mikebrady/shairport-sync), Debian package | Any iPhone/Mac app |
-| Google Cast | [cast-audio-receiver-lab](https://github.com/St4NNi/cast-audio-receiver-lab), podman Quadlet (`config/cast-audio.container`) | SoundCloud and other Cast apps, Android and iPhone |
+| `rpi3` | home, Pi 3B+ | base, soloist, airplay, cast |
+| `BerryPi` | in-laws', Pi 4 | base, soloist |
+
+| Role | What | Who can play |
+|---|---|---|
+| `base` | Wi-Fi power save off, jack as ALSA default at `HEADPHONE_LEVEL`, Tailscale, pull-timer | — |
+| `soloist` | [Spotify Soloist](https://github.com/spotify/soloist), Spotify's official headless client, on PipeWire. The Spotify Connect device is named after the hostname | Spotify app users on the Wi-Fi |
+| `airplay` | [shairport-sync](https://github.com/mikebrady/shairport-sync), classic AirPlay | Any iPhone/Mac app |
+| `cast` | [cast-audio-receiver-lab](https://github.com/St4NNi/cast-audio-receiver-lab), podman Quadlet (`config/cast-audio.container`) | SoundCloud and other Cast apps, Android and iPhone |
 
 Not librespot/Raspotify: Spotify no longer serves audio keys to librespot for
 accounts that haven't used such a device within the past year
 ([librespot#1649](https://github.com/librespot-org/librespot/issues/1649)).
 
-All players share the jack: the Pi's headphone device has 8 hardware substreams that the firmware mixes (`config/asound.conf`).
+All players share the jack: the Pi's headphone device has 8 hardware substreams
+that the firmware mixes (`config/asound.conf`).
 
 ## 1. Flash (headless)
 
-1. Write Raspberry Pi OS Lite (64-bit) to the card.
-2. On the card's boot partition, replace `user-data` with `cloud-init/user-data`.
+Raspberry Pi OS Lite (64-bit), Trixie or newer (Soloist needs glibc 2.38+).
+
+1. Write the image to the card.
+2. On the card's boot partition, replace `user-data` with `cloud-init/user-data`
+   (set `hostname` to the Pi's name).
 3. Copy `cloud-init/network-config.example` there as `network-config`, with the
    Wi-Fi name and password filled in.
 
-First boot takes about 2 minutes, then `ssh ben@rpi3.local`.
+First boot takes about 2 minutes, then `ssh ben@<hostname>.local`.
 
 ## 2. Provision
 
-The org disables deploy keys, so the Pi pulls with jasperlake's GitHub key
-(`~/.ssh/id_rsa` there), the same key jasperlake-config pulls with. From jasperlake:
+Add `hosts/<hostname>.env` for a new Pi, then on the Pi:
 
 ```bash
-scp ~/.ssh/id_rsa ben@rpi3.local:.ssh/github_id_rsa
-ssh ben@rpi3.local 'printf "Host github.com\n    IdentityFile ~/.ssh/github_id_rsa\n    IdentitiesOnly yes\n" >> ~/.ssh/config'
+git clone https://github.com/ben-homelab-org/pi-speakers.git ~/repos/pi-speakers
+~/repos/pi-speakers/bootstrap.sh
+sudo tailscale up --ssh --advertise-tags=tag:server --hostname=<hostname>   # once, opens a login link
 ```
 
-Then on the Pi (check the host key against GitHub's published fingerprints on first connect):
-
-```bash
-git clone git@github.com:ben-homelab-org/rpi3-config.git ~/repos/rpi3-config
-~/repos/rpi3-config/bootstrap.sh
-sudo tailscale up --ssh --advertise-tags=tag:server --hostname=rpi3   # once, opens a login link
-```
-
-The tag is what lets other homelab machines reach rpi3: the tailnet ACL
+The tag is what lets other homelab machines reach the Pi: the tailnet ACL
 (`homelab-common/tailscale/policy.hujson`) only grants traffic between tagged hosts.
 
-`bootstrap.sh` also installs `rpi3-config-pull.timer`. Every 5 minutes it
-fast-forwards `main` and re-runs `bootstrap.sh` when `main` moved. To change the Pi,
-merge to `main`, not edit it in place.
+`pi-speakers-pull.timer` (installed by `base`) fast-forwards `main` every 5
+minutes and re-runs `bootstrap.sh` when `main` moved. To change a Pi, merge to
+`main`, not edit it in place.
 
-Soloist needs an API key once: generate it at
-<https://developer.spotify.com/dashboard/soloist> (Premium account), run
-`~/.local/bin/soloist setup-api-key` on the Pi, paste it, and re-run
-`bootstrap.sh`. Spotify's builds expire after 90 days; `soloist-update.timer`
-(user unit) installs the latest one daily. PipeWire is set to a software mixer
-(`config/wireplumber-rpi3.conf`) so it doesn't move the jack level. The Spotify
-Connect device is named after the Pi's hostname.
+Soloist needs the account's API key once per Pi: copy it from
+<https://developer.spotify.com/dashboard/soloist> (one key per Spotify account;
+rotating it means setting it again on every Pi), run
+`~/.local/bin/soloist setup-api-key` on the Pi with Soloist stopped
+(`systemctl --user stop soloist`), paste it, and re-run `bootstrap.sh`.
+Spotify's builds expire after 90 days; `soloist-update.timer` (user unit)
+installs the latest one daily. PipeWire uses a software mixer and starts new
+speakers at full volume (`config/wireplumber.conf`), so listeners set the level
+in the Spotify app and the jack stays at `HEADPHONE_LEVEL`.
 
-## Spotify on other Pis
+Cast speakers are managed on the receiver's web UI at `http://<hostname>.local:8788`
+(no login; LAN only). The `cast` role creates the jack speaker on a fresh install.
 
-`scripts/install-soloist.sh` is the Soloist step on its own, for a Pi that only
-needs Spotify (Raspberry Pi OS Trixie: Soloist needs glibc 2.38+). Such a Pi
-can't pull this private repo, so push it from jasperlake and run it there;
-re-run the same command after a change here (the Soloist build itself
-self-updates from Spotify):
-
-```bash
-git -C ~/repos/rpi3-config archive main | ssh <user>@<pi> 'rm -rf ~/rpi3-config && mkdir ~/rpi3-config && tar -x -C ~/rpi3-config && ~/rpi3-config/scripts/install-soloist.sh'
-```
-
-The user needs passwordless sudo for that run, or run the script from a login
-shell on the Pi.
-
-Cast speakers are managed on the receiver's web UI at `http://rpi3.local:8788`
-(no login; LAN only). `bootstrap.sh` creates the `rpi3` jack speaker on a fresh install.
-
-Headphone level: `HEADPHONE_LEVEL` in `bootstrap.sh` (default `0dB`, unity gain; the scale tops out at +4dB, which can clip loud masters).
+Headphone level: `HEADPHONE_LEVEL` in `hosts/<hostname>.env` (`0dB` is unity
+gain; the scale tops out at +4dB, which can clip loud masters).

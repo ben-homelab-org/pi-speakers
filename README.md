@@ -54,7 +54,23 @@ Soloist needs an API key once: generate it at
 `~/.local/bin/soloist setup-api-key` on the Pi, paste it, and re-run
 `bootstrap.sh`. Spotify's builds expire after 90 days; `soloist-update.timer`
 (user unit) installs the latest one daily. PipeWire is set to a software mixer
-(`config/wireplumber-rpi3.conf`) so it doesn't move the jack level.
+(`config/wireplumber-rpi3.conf`) so it doesn't move the jack level. The Spotify
+Connect device is named after the Pi's hostname.
+
+## Spotify on other Pis
+
+`scripts/install-soloist.sh` is the Soloist step on its own, for a Pi that only
+needs Spotify (Raspberry Pi OS Trixie: Soloist needs glibc 2.38+). Such a Pi
+can't pull this private repo, so push it from jasperlake and run it there;
+re-run the same command after a change here (the Soloist build itself
+self-updates from Spotify):
+
+```bash
+git -C ~/repos/rpi3-config archive main | ssh <user>@<pi> 'rm -rf ~/rpi3-config && mkdir ~/rpi3-config && tar -x -C ~/rpi3-config && ~/rpi3-config/scripts/install-soloist.sh'
+```
+
+The user needs passwordless sudo for that run, or run the script from a login
+shell on the Pi.
 
 Cast speakers are managed on the receiver's web UI at `http://rpi3.local:8788`
 (no login; LAN only). `bootstrap.sh` creates the `rpi3` jack speaker on a fresh install.

@@ -1,5 +1,5 @@
 [Unit]
-Description=Pull rpi3-config from GitHub and re-run bootstrap.sh when main changes
+Description=Pull pi-speakers from GitHub and re-run bootstrap.sh when main changes
 After=network-online.target
 Wants=network-online.target
 
